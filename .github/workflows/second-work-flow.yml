@@ -1,0 +1,14 @@
+name: Second Workflow
+on:
+  workflow_push:
+jobs:
+  hello-job:
+    runs-on: ubutnu-latest
+    steps:
+      - name: "welcome"
+        run: echo "Welcome to the code step by step"
+  Bye-job:
+    runs-on: ubutnu-latest
+    steps:
+      - name: "welcome"
+        run: echo "Welcome to the code step by step"
