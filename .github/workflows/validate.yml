@@ -21,10 +21,10 @@ jobs:
           java-version: '17'
 
       - name: Grant execute permission
-        run: chmod +x gradlew
+        run: chmod +x mvnw
 
       - name: Build application
-        run: ./gradlew assemble
+        run: ./mvnw package
 
   # Job 2: Execute test cases
   test:
@@ -41,7 +41,7 @@ jobs:
           java-version: '17'
 
       - name: Grant execute permission
-        run: chmod +x gradlew
+        run: chmod +x mvnw
 
       - name: Run test cases
-        run: ./gradlew test
+        run: ./mvnw test
