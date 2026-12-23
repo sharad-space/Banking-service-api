@@ -1,47 +1,89 @@
 
-name: Validate Code
+  name: Validate Code
 
-on:
-  push:
+  on:
+    push:
+    pull_request:
 
-jobs:
+  jobs:
 
-  # Job 1: Compile and build application
-  build:
-    runs-on: ubuntu-latest
+    # Job 1: Compile and build application
+    build:
+      runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      steps:
+        - name: Checkout code
+          uses: actions/checkout@v4
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+        - name: Set up JDK 17
+          uses: actions/setup-java@v4
+          with:
+            distribution: temurin
+            java-version: '17'
 
-      - name: Grant execute permission
-        run: chmod +x mvnw
+        - name: Grant execute permission
+          run: chmod +x mvnw
 
-      - name: Build application
-        run: ./mvnw package
+        - name: Build application
+          run: ./mvnw -B -DskipTests package
 
-  # Job 2: Execute test cases
-  test:
-    runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+    # Job 2: Execute test cases
+    test:
+      runs-on: ubuntu-latest
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+      services:
 
-      - name: Grant execute permission
-        run: chmod +x mvnw
+        # Primary database
+        mysql-primary:
+          image: mysql:8.0
+          env:
+            MYSQL_ROOT_PASSWORD: root
+            MYSQL_DATABASE: spices_board_db
+          ports:
+            - 3306:3306
+          options: >-
+            --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+            --health-interval=10s
+            --health-timeout=5s
+            --health-retries=10
 
-      - name: Run test cases
-        run: ./mvnw test
+        # Read database
+        mysql-read:
+          image: mysql:8.0
+          env:
+            MYSQL_ROOT_PASSWORD: root
+            MYSQL_DATABASE: banking_read_db
+          ports:
+            - 3307:3306
+          options: >-
+            --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+            --health-interval=10s
+            --health-timeout=5s
+            --health-retries=10
+
+      steps:
+
+        - name: Checkout code
+          uses: actions/checkout@v4
+
+        - name: Set up JDK 17
+          uses: actions/setup-java@v4
+          with:
+            distribution: temurin
+            java-version: '17'
+
+        - name: Grant execute permission
+          run: chmod +x mvnw
+
+        - name: Run test cases
+          env:
+            SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/spices_board_db
+            SPRING_DATASOURCE_USERNAME: root
+            SPRING_DATASOURCE_PASSWORD: root
+
+            APP_READ_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3307/banking_read_db
+            APP_READ_DATASOURCE_USERNAME: root
+            APP_READ_DATASOURCE_PASSWORD: root
+
+          run: ./mvnw -B test
